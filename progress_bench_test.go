@@ -26,7 +26,7 @@ func BenchmarkAddError(b *testing.B) {
 func BenchmarkGetLoad(b *testing.B) {
 	bar := &Bar{Length: 50}
 	percent := 0.75
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		bar.getLoad(percent)
 	}
 }
@@ -43,7 +43,7 @@ func BenchmarkFormatDuration(b *testing.B) {
 	}
 
 	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		for _, d := range durations {
 			formatDuration(d)
 		}
