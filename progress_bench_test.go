@@ -6,7 +6,7 @@ import (
 )
 
 func BenchmarkAdd(b *testing.B) {
-	bar := &bar{}
+	bar := &Bar{}
 	b.RunParallel(func(pb *testing.PB) {
 		for pb.Next() {
 			bar.Add(1)
@@ -15,7 +15,7 @@ func BenchmarkAdd(b *testing.B) {
 }
 
 func BenchmarkAddError(b *testing.B) {
-	bar := &bar{}
+	bar := &Bar{}
 	b.RunParallel(func(pb *testing.PB) {
 		for pb.Next() {
 			bar.AddError(1)
@@ -24,7 +24,7 @@ func BenchmarkAddError(b *testing.B) {
 }
 
 func BenchmarkGetLoad(b *testing.B) {
-	bar := &bar{Length: 50, Total: 1_000}
+	bar := &Bar{length: 50, total: 1_000}
 	done := uint64(750)
 	for b.Loop() {
 		bar.getLoad(done)

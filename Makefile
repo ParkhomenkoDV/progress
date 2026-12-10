@@ -6,7 +6,7 @@ BLUE   = \033[0;34m
 RESET  = \033[0m
 
 # Targets
-.PHONY: help vendor test bench prof run build
+.PHONY: help vendor test bench prof
 
 help:
 	@echo "Available commands:"
@@ -17,7 +17,7 @@ help:
 	@echo "  make test           - Run tests"
 	@echo "  make cover          - Run coverage"
 	@echo "  make bench          - Run benchmarks"
-	@echo "  make pprof          - Run profiling"
+	@echo "  make prof           - Run profiling"
 	@echo "  make doc            - Add documentation"
 	@echo "  make clean          - Clean project"
 
@@ -50,7 +50,7 @@ bench:
 	@echo "$(BLUE)Running benchmarks...$(RESET)"
 	go test ./... -bench=. -benchmem -benchtime 1s -count=1
 
-pprof:
+prof:
 	@echo "$(BLUE)Running profiling...$(RESET)"
 	go test -benchmem -benchtime 5s -count=5 -cpuprofile=cpu.out -memprofile=mem.out -trace=trace.out
 

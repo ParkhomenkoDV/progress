@@ -12,17 +12,17 @@ func TestNew(t *testing.T) {
 	total := uint64(100)
 	bar := New(interval, desc, length, total, true, true, false)
 
-	if bar.Interval != interval {
-		t.Errorf("Interval = %v, want %v", bar.Interval, interval)
+	if bar.interval != interval {
+		t.Errorf("Interval = %v, want %v", bar.interval, interval)
 	}
-	if bar.Description != desc {
-		t.Errorf("Description = %q, want %q", bar.Description, desc)
+	if bar.description != desc {
+		t.Errorf("Description = %q, want %q", bar.description, desc)
 	}
-	if bar.Length != length {
-		t.Errorf("Length = %d, want %d", bar.Length, length)
+	if bar.length != length {
+		t.Errorf("Length = %d, want %d", bar.length, length)
 	}
-	if bar.Total != total {
-		t.Errorf("Total = %d, want %d", bar.Total, total)
+	if bar.total != total {
+		t.Errorf("Total = %d, want %d", bar.total, total)
 	}
 	if bar.done.Load() != 0 {
 		t.Errorf("done = %d, want 0", bar.done.Load())
@@ -30,8 +30,8 @@ func TestNew(t *testing.T) {
 	if bar.errs.Load() != 0 {
 		t.Errorf("errs = %d, want 0", bar.errs.Load())
 	}
-	if !bar.ShowETA || !bar.ShowSpeed || bar.Leave {
-		t.Errorf("ShowETA=%v, ShowSpeed=%v, Leave=%v, want true, true, false", bar.ShowETA, bar.ShowSpeed, bar.Leave)
+	if !bar.showETA || !bar.showSpeed || bar.leave {
+		t.Errorf("ShowETA=%v, ShowSpeed=%v, Leave=%v, want true, true, false", bar.showETA, bar.showSpeed, bar.leave)
 	}
 }
 
@@ -58,7 +58,7 @@ func TestGetLoad(t *testing.T) {
 		{33, "|---       |"},
 	}
 	for _, tt := range tests {
-		bar := &bar{Length: 10, Total: 100}
+		bar := &Bar{length: 10, total: 100}
 		got := bar.getLoad(tt.done)
 		if got != tt.want {
 			t.Errorf("getLoad(%v) = %q, want %q", tt.done, got, tt.want)
@@ -66,14 +66,14 @@ func TestGetLoad(t *testing.T) {
 	}
 
 	t.Run("шкала отключена", func(t *testing.T) {
-		bar := &bar{Total: 100}
+		bar := &Bar{total: 100}
 		if s := bar.getLoad(50); s != "" {
 			t.Errorf("getLoad with Length=0 = %q, want empty", s)
 		}
 	})
 
 	t.Run("план неизвестен", func(t *testing.T) {
-		bar := bar{Length: 10}
+		bar := Bar{length: 10}
 		if s := bar.getLoad(50); s != "" {
 			t.Errorf("getLoad with Total=0 = %q, want empty", s)
 		}
