@@ -24,10 +24,10 @@ func BenchmarkAddError(b *testing.B) {
 }
 
 func BenchmarkGetLoad(b *testing.B) {
-	bar := &Bar{Length: 50}
-	percent := 0.75
+	bar := &Bar{Length: 50, Total: 1_000}
+	done := uint64(750)
 	for b.Loop() {
-		bar.getLoad(percent)
+		bar.getLoad(done)
 	}
 }
 

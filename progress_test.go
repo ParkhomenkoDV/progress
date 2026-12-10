@@ -102,27 +102,41 @@ func TestPrint(t *testing.T) {
 }
 
 func TestGetLoad(t *testing.T) {
-	bar := &Bar{Length: 10}
+	bar := &Bar{Length: 10, Total: 100}
 	tests := []struct {
-		percent float64
-		want    string
+		done uint64
+		want string
 	}{
-		{0.0, "|          |"},
-		{0.5, "|-----     |"},
-		{1.0, "|----------|"},
-		{0.33, "|---       |"},
+		{0, "|          |"},
+		{50, "|-----     |"},
+		{100, "|----------|"},
+		{33, "|---       |"},
 	}
 	for _, tt := range tests {
-		got := bar.getLoad(tt.percent)
+		got := bar.getLoad(tt.done)
 		if got != tt.want {
-			t.Errorf("getLoad(%v) = %q, want %q", tt.percent, got, tt.want)
+			t.Errorf("getLoad(%v) = %q, want %q", tt.done, got, tt.want)
 		}
 	}
 	// Length = 0
 	bar.Length = 0
-	if s := bar.getLoad(0.5); s != "" {
+	if s := bar.getLoad(50); s != "" {
 		t.Errorf("getLoad with Length=0 returned %q, want empty", s)
 	}
+
+	t.Run("шкала отключена", func(t *testing.T) {
+		bar := Bar{Total: 100}
+		if s := bar.getLoad(50); s != "" {
+			t.Errorf("getLoad with Length=0 = %q, want empty", s)
+		}
+	})
+
+	t.Run("план неизвестен", func(t *testing.T) {
+		bar := Bar{Length: 10}
+		if s := bar.getLoad(50); s != "" {
+			t.Errorf("getLoad with Total=0 = %q, want empty", s)
+		}
+	})
 }
 
 func TestFormatDuration(t *testing.T) {

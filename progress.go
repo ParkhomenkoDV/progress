@@ -108,11 +108,10 @@ func (b *Bar) print(prevDone uint64, prevTime time.Time) {
 	err := b.errs.Load()
 
 	// Очищаем текущую строку перед выводом, чтобы избежать артефактов.
-	var line string = fmt.Sprintf("\033[2K\r%s ", b.Description)
+	var line string = fmt.Sprintf(clearLine+"%s ", b.Description)
 
 	if b.Total > 0 {
-		percent := float64(dn) / float64(b.Total)
-		line += fmt.Sprintf("%3.0f%% %s %d/%d ", percent*100, b.getLoad(percent), dn, b.Total)
+		line += fmt.Sprintf("%3d%% %s %d/%d ", dn*100/b.Total, b.getLoad(dn), dn, b.Total)
 	} else {
 		line += fmt.Sprintf("%d ", dn)
 	}
@@ -147,13 +146,13 @@ func (b *Bar) print(prevDone uint64, prevTime time.Time) {
 }
 
 // getLoad - получение линии загрузки.
-func (b *Bar) getLoad(percent float64) string {
-	if b.Length == 0 {
+func (b *Bar) getLoad(done uint64) string {
+	if b.Length == 0 || b.Total == 0 {
 		return ""
 	}
-	done := int(percent * float64(b.Length))
-	extra := int(b.Length) - done
-	return "|" + strings.Repeat("-", done) + strings.Repeat(" ", extra) + "|"
+	filled := done * uint64(b.Length) / b.Total
+	extra := uint64(b.Length) - filled
+	return "|" + strings.Repeat("-", int(filled)) + strings.Repeat(" ", int(extra)) + "|"
 }
 
 // formatDuration форматирует длительность в удобочитаемый вид.
