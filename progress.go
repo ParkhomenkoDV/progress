@@ -11,7 +11,10 @@ import (
 	"time"
 )
 
-const clearLine = "\033[2K\r" // Стирает текущую строку и возвращает курсор в ее начало
+const (
+	clearLine   = "\033[2K\r" // Стирает текущую строку и возвращает курсор в ее начало
+	minInterval = 5 * time.Millisecond
+)
 
 type Bar struct {
 	Interval    time.Duration // Частота обновления
@@ -33,7 +36,7 @@ func New(
 	showETA, showSpeed, leave bool,
 ) *Bar {
 	return &Bar{
-		Interval:    interval.Abs(),
+		Interval:    max(interval, minInterval),
 		Description: description,
 		Length:      length,
 		Total:       total,
@@ -81,10 +84,12 @@ func (b *Bar) Show(ctx context.Context) {
 	defer func() {
 		if !b.Leave {
 			fmt.Fprint(os.Stdout, clearLine) // стираем строку
-		} else {
-			b.print(b.done.Load(), time.Now()) // выводим заполненный прогресс
-			fmt.Fprint(os.Stdout, "\n")        // переходим на новую строку
+			return
 		}
+
+		done := b.done.Load()
+		fmt.Fprint(os.Stdout, b.format(done, b.errs.Load(), done, 0)) // выводим заполненный прогресс
+		fmt.Fprint(os.Stdout, "\n")                                   // переходим на новую строку
 	}()
 
 	// Выводим прогресс
@@ -93,7 +98,7 @@ func (b *Bar) Show(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
-			b.print(prevDone, prevTime)
+			fmt.Fprint(os.Stdout, b.format(b.done.Load(), b.errs.Load(), prevDone, time.Since(prevTime)))
 			// обновляем предыдущие значения после вывода
 			prevDone = b.done.Load()
 			prevTime = time.Now()
@@ -101,19 +106,15 @@ func (b *Bar) Show(ctx context.Context) {
 	}
 }
 
-// print формирует и выводит строку прогресса.
-func (b *Bar) print(prevDone uint64, prevTime time.Time) {
-	now := time.Now()
-	dn := b.done.Load()
-	err := b.errs.Load()
-
+// format форматирует строку прогресса по единому снимку счетчиков.
+func (b *Bar) format(done, err, prevDone uint64, elapsed time.Duration) string {
 	// Очищаем текущую строку перед выводом, чтобы избежать артефактов.
 	var line string = fmt.Sprintf(clearLine+"%s ", b.Description)
 
 	if b.Total > 0 {
-		line += fmt.Sprintf("%3d%% %s %d/%d ", dn*100/b.Total, b.getLoad(dn), dn, b.Total)
+		line += fmt.Sprintf("%3d%% %s %d/%d ", min(done*100/b.Total, 100), b.getLoad(done), done, b.Total)
 	} else {
-		line += fmt.Sprintf("%d ", dn)
+		line += fmt.Sprintf("%d ", done)
 	}
 
 	// Счётчик ошибок
@@ -121,28 +122,22 @@ func (b *Bar) print(prevDone uint64, prevTime time.Time) {
 		line += fmt.Sprintf("❌ %d ", err)
 	}
 
+	rate := float64(done-prevDone) / elapsed.Seconds()
+	if elapsed < 0 || done <= prevDone || rate <= 0 { // время вспять, отсутсвие прогресса, деление на 0 дает неверное ETA
+		return line
+	}
+
 	// ETA (оценочное время до завершения)
-	if b.ShowETA && b.Total > 0 && dn > 0 && dn < b.Total {
-		elapsed := now.Sub(prevTime).Seconds()
-		if elapsed > 0 && dn > prevDone {
-			rate := float64(dn-prevDone) / elapsed
-			if rate > 0 {
-				remaining := float64(b.Total-dn) / rate
-				line += fmt.Sprintf("⏰ %s ", formatDuration(time.Duration(remaining*float64(time.Second))))
-			}
-		}
+	if b.ShowETA && b.Total > 0 && done < b.Total {
+		line += fmt.Sprintf("⏰ %s ", formatDuration(time.Duration(float64(b.Total-done)/rate)))
 	}
 
 	// Скорость (it/sec)
 	if b.ShowSpeed {
-		elapsed := now.Sub(prevTime).Seconds()
-		if elapsed > 0 && dn > prevDone {
-			speed := float64(dn-prevDone) / elapsed
-			line += fmt.Sprintf("⚡️ %.1f it/s ", speed)
-		}
+		line += fmt.Sprintf("⚡️ %.1f it/s ", rate)
 	}
 
-	fmt.Fprint(os.Stdout, line)
+	return line
 }
 
 // getLoad - получение линии загрузки.
@@ -150,9 +145,12 @@ func (b *Bar) getLoad(done uint64) string {
 	if b.Length == 0 || b.Total == 0 {
 		return ""
 	}
-	filled := done * uint64(b.Length) / b.Total
-	extra := uint64(b.Length) - filled
-	return "|" + strings.Repeat("-", int(filled)) + strings.Repeat(" ", int(extra)) + "|"
+	length := uint64(b.Length)
+	filled := length
+	if done < b.Total {
+		filled = done * uint64(b.Length) / b.Total
+	}
+	return "|" + strings.Repeat("-", int(filled)) + strings.Repeat(" ", int(length-filled)) + "|"
 }
 
 // formatDuration форматирует длительность в удобочитаемый вид.

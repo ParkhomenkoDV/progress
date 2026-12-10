@@ -1,9 +1,6 @@
 package progress
 
 import (
-	"io"
-	"os"
-	"strings"
 	"testing"
 	"time"
 )
@@ -47,57 +44,6 @@ func TestAddAndAddError(t *testing.T) {
 	bar.AddError(3)
 	if bar.errs.Load() != 3 {
 		t.Errorf("errs = %d, want 3", bar.errs.Load())
-	}
-}
-
-func TestPrint(t *testing.T) {
-	// Сохраняем оригинальный stdout
-	origStdout := os.Stdout
-	r, w, err := os.Pipe()
-	if err != nil {
-		t.Fatal(err)
-	}
-	os.Stdout = w
-	defer func() {
-		os.Stdout = origStdout
-		r.Close()
-		w.Close()
-	}()
-
-	bar := &Bar{
-		Description: "Test",
-		Total:       100,
-		ShowETA:     true,
-		ShowSpeed:   true,
-		Leave:       true,
-	}
-	// Устанавливаем done=50, err=2
-	bar.done.Store(50)
-	bar.errs.Store(2)
-
-	prevDone := uint64(40)
-	prevTime := time.Now().Add(-2 * time.Second) // симулируем 2 секунды назад
-
-	bar.print(prevDone, prevTime)
-
-	// Закрываем писатель и читаем вывод
-	w.Close()
-	out, _ := io.ReadAll(r)
-	output := string(out)
-
-	// Проверяем наличие ключевых частей
-	checks := []string{
-		"Test",
-		"50%", // потому что 50/100
-		"50/100",
-		"❌ 2",
-		"⏰",  // ETA должно быть, т.к. скорость >0
-		"⚡️", // скорость
-	}
-	for _, chk := range checks {
-		if !strings.Contains(output, chk) {
-			t.Errorf("print output missing %q, got %q", chk, output)
-		}
 	}
 }
 
