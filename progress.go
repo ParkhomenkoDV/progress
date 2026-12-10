@@ -16,7 +16,7 @@ const (
 	minInterval = 5 * time.Millisecond
 )
 
-type Bar struct {
+type bar struct {
 	Interval    time.Duration // Частота обновления
 	Description string        // Описание
 	Length      uint8         // Длина окна (0 - не отображать)
@@ -34,8 +34,8 @@ func New(
 	length uint8,
 	total uint64,
 	showETA, showSpeed, leave bool,
-) *Bar {
-	return &Bar{
+) *bar {
+	return &bar{
 		Interval:    max(interval, minInterval),
 		Description: description,
 		Length:      length,
@@ -47,18 +47,18 @@ func New(
 }
 
 // Add увеличивает счётчик обработанных элементов на delta.
-func (b *Bar) Add(delta uint64) {
+func (b *bar) Add(delta uint64) {
 	b.done.Add(delta)
 }
 
 // AddError увеличивает счётчик ошибок на delta.
-func (b *Bar) AddError(delta uint64) {
+func (b *bar) AddError(delta uint64) {
 	b.errs.Add(delta)
 }
 
 // Start запускает прогресс-бар в фоне.
 // Возвращает функцию stop, которую нужно вызвать по окончании работы.
-func (b *Bar) Start(ctx context.Context) (stop func()) {
+func (b *bar) Start(ctx context.Context) (stop func()) {
 	ctx, cancel := context.WithCancel(ctx) // контекст отмены
 
 	var wg sync.WaitGroup // ждун
@@ -74,7 +74,7 @@ func (b *Bar) Start(ctx context.Context) (stop func()) {
 }
 
 // Show запускает периодический вывод прогресса выполнения.
-func (b *Bar) Show(ctx context.Context) {
+func (b *bar) Show(ctx context.Context) {
 	ticker := time.NewTicker(b.Interval)
 	defer ticker.Stop()
 
@@ -107,7 +107,7 @@ func (b *Bar) Show(ctx context.Context) {
 }
 
 // format форматирует строку прогресса по единому снимку счетчиков.
-func (b *Bar) format(done, err, prevDone uint64, elapsed time.Duration) string {
+func (b *bar) format(done, err, prevDone uint64, elapsed time.Duration) string {
 	// Очищаем текущую строку перед выводом, чтобы избежать артефактов.
 	var line string = fmt.Sprintf(clearLine+"%s ", b.Description)
 
@@ -141,7 +141,7 @@ func (b *Bar) format(done, err, prevDone uint64, elapsed time.Duration) string {
 }
 
 // getLoad - получение линии загрузки.
-func (b *Bar) getLoad(done uint64) string {
+func (b *bar) getLoad(done uint64) string {
 	if b.Length == 0 || b.Total == 0 {
 		return ""
 	}

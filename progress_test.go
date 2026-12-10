@@ -48,7 +48,6 @@ func TestAddAndAddError(t *testing.T) {
 }
 
 func TestGetLoad(t *testing.T) {
-	bar := &Bar{Length: 10, Total: 100}
 	tests := []struct {
 		done uint64
 		want string
@@ -59,26 +58,22 @@ func TestGetLoad(t *testing.T) {
 		{33, "|---       |"},
 	}
 	for _, tt := range tests {
+		bar := &bar{Length: 10, Total: 100}
 		got := bar.getLoad(tt.done)
 		if got != tt.want {
 			t.Errorf("getLoad(%v) = %q, want %q", tt.done, got, tt.want)
 		}
 	}
-	// Length = 0
-	bar.Length = 0
-	if s := bar.getLoad(50); s != "" {
-		t.Errorf("getLoad with Length=0 returned %q, want empty", s)
-	}
 
 	t.Run("шкала отключена", func(t *testing.T) {
-		bar := Bar{Total: 100}
+		bar := &bar{Total: 100}
 		if s := bar.getLoad(50); s != "" {
 			t.Errorf("getLoad with Length=0 = %q, want empty", s)
 		}
 	})
 
 	t.Run("план неизвестен", func(t *testing.T) {
-		bar := Bar{Length: 10}
+		bar := bar{Length: 10}
 		if s := bar.getLoad(50); s != "" {
 			t.Errorf("getLoad with Total=0 = %q, want empty", s)
 		}
