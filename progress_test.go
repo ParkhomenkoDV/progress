@@ -4,7 +4,6 @@ import (
 	"io"
 	"os"
 	"strings"
-	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -28,11 +27,11 @@ func TestNew(t *testing.T) {
 	if bar.Total != total {
 		t.Errorf("Total = %d, want %d", bar.Total, total)
 	}
-	if bar.done != 0 {
-		t.Errorf("done = %d, want 0", bar.done)
+	if bar.done.Load() != 0 {
+		t.Errorf("done = %d, want 0", bar.done.Load())
 	}
-	if bar.errs != 0 {
-		t.Errorf("errs = %d, want 0", bar.errs)
+	if bar.errs.Load() != 0 {
+		t.Errorf("errs = %d, want 0", bar.errs.Load())
 	}
 	if !bar.ShowETA || !bar.ShowSpeed || bar.Leave {
 		t.Errorf("ShowETA=%v, ShowSpeed=%v, Leave=%v, want true, true, false", bar.ShowETA, bar.ShowSpeed, bar.Leave)
@@ -42,12 +41,12 @@ func TestNew(t *testing.T) {
 func TestAddAndAddError(t *testing.T) {
 	bar := New(time.Second, "", 0, 0, false, false, false)
 	bar.Add(5)
-	if atomic.LoadUint64(&bar.done) != 5 {
-		t.Errorf("done = %d, want 5", bar.done)
+	if bar.done.Load() != 5 {
+		t.Errorf("done = %d, want 5", bar.done.Load())
 	}
 	bar.AddError(3)
-	if atomic.LoadUint64(&bar.errs) != 3 {
-		t.Errorf("errs = %d, want 3", bar.errs)
+	if bar.errs.Load() != 3 {
+		t.Errorf("errs = %d, want 3", bar.errs.Load())
 	}
 }
 
@@ -73,8 +72,8 @@ func TestPrint(t *testing.T) {
 		Leave:       true,
 	}
 	// Устанавливаем done=50, err=2
-	atomic.StoreUint64(&bar.done, 50)
-	atomic.StoreUint64(&bar.errs, 2)
+	bar.done.Store(50)
+	bar.errs.Store(2)
 
 	prevDone := uint64(40)
 	prevTime := time.Now().Add(-2 * time.Second) // симулируем 2 секунды назад

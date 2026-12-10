@@ -11,13 +11,15 @@ import (
 	"time"
 )
 
+const clearLine = "\033[2K\r" // Стирает текущую строку и возвращает курсор в ее начало
+
 type Bar struct {
 	Interval    time.Duration // Частота обновления
 	Description string        // Описание
 	Length      uint8         // Длина окна (0 - не отображать)
 	Total       uint64        // Общее количество единиц работы (0 – неизвестно)
-	done        uint64        // Количетсво готовых задач
-	errs        uint64        // Количество ошибок
+	done        atomic.Uint64 // Количетсво готовых задач
+	errs        atomic.Uint64 // Количество ошибок
 	ShowETA     bool          // Показывать оценочное время до завершения
 	ShowSpeed   bool          // Показывать скорость обработки (шт/сек)
 	Leave       bool          // Оставить прогресс после завершения
@@ -35,8 +37,6 @@ func New(
 		Description: description,
 		Length:      length,
 		Total:       total,
-		done:        0,
-		errs:        0,
 		ShowETA:     showETA,
 		ShowSpeed:   showSpeed,
 		Leave:       leave,
@@ -45,12 +45,12 @@ func New(
 
 // Add увеличивает счётчик обработанных элементов на delta.
 func (b *Bar) Add(delta uint64) {
-	atomic.AddUint64(&b.done, delta)
+	b.done.Add(delta)
 }
 
 // AddError увеличивает счётчик ошибок на delta.
 func (b *Bar) AddError(delta uint64) {
-	atomic.AddUint64(&b.errs, delta)
+	b.errs.Add(delta)
 }
 
 // Start запускает прогресс-бар в фоне.
@@ -59,12 +59,10 @@ func (b *Bar) Start(ctx context.Context) (stop func()) {
 	ctx, cancel := context.WithCancel(ctx) // контекст отмены
 
 	var wg sync.WaitGroup // ждун
-	wg.Add(1)
 
-	go func() {
-		defer wg.Done()
+	wg.Go(func() {
 		b.Show(ctx)
-	}()
+	})
 
 	return func() {
 		cancel()
@@ -77,15 +75,15 @@ func (b *Bar) Show(ctx context.Context) {
 	ticker := time.NewTicker(b.Interval)
 	defer ticker.Stop()
 
-	prevDone := atomic.LoadUint64(&b.done)
+	prevDone := b.done.Load()
 	prevTime := time.Now()
 
 	defer func() {
 		if !b.Leave {
-			fmt.Fprint(os.Stdout, "\033[2K\r") // стираем строку
+			fmt.Fprint(os.Stdout, clearLine) // стираем строку
 		} else {
-			b.print(atomic.LoadUint64(&b.done), time.Now()) // выводим заполненный прогресс
-			fmt.Fprint(os.Stdout, "\n")                     // переходим на новую строку
+			b.print(b.done.Load(), time.Now()) // выводим заполненный прогресс
+			fmt.Fprint(os.Stdout, "\n")        // переходим на новую строку
 		}
 	}()
 
@@ -97,7 +95,7 @@ func (b *Bar) Show(ctx context.Context) {
 		case <-ticker.C:
 			b.print(prevDone, prevTime)
 			// обновляем предыдущие значения после вывода
-			prevDone = atomic.LoadUint64(&b.done)
+			prevDone = b.done.Load()
 			prevTime = time.Now()
 		}
 	}
@@ -106,8 +104,8 @@ func (b *Bar) Show(ctx context.Context) {
 // print формирует и выводит строку прогресса.
 func (b *Bar) print(prevDone uint64, prevTime time.Time) {
 	now := time.Now()
-	dn := atomic.LoadUint64(&b.done)
-	err := atomic.LoadUint64(&b.errs)
+	dn := b.done.Load()
+	err := b.errs.Load()
 
 	// Очищаем текущую строку перед выводом, чтобы избежать артефактов.
 	var line string = fmt.Sprintf("\033[2K\r%s ", b.Description)

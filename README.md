@@ -2,6 +2,10 @@
 
 Пакет `progress` предоставляет прогресс-бар с периодическим обновлением для Go-приложений.
 
+## Requirements
+
+Go 1.25 или выше
+
 ## Install
 
 ```bash
@@ -109,10 +113,10 @@ goos: darwin
 goarch: arm64
 pkg: github.com/ParkhomenkoDV/progress
 cpu: Apple M4
-BenchmarkAdd-10                 40353370                33.38 ns/op            0 B/op          0 allocs/op
-BenchmarkAddError-10            34805770                35.08 ns/op            0 B/op          0 allocs/op
-BenchmarkGetLoad-10             42778970                26.70 ns/op           64 B/op          1 allocs/op
-BenchmarkFormatDuration-10       9809126               122.1 ns/op            48 B/op          6 allocs/op
+BenchmarkAdd-10                 36922934                33.06 ns/op            0 B/op          0 allocs/op
+BenchmarkAddError-10            51409854                28.28 ns/op            0 B/op          0 allocs/op
+BenchmarkGetLoad-10             40342179                28.03 ns/op           64 B/op          1 allocs/op
+BenchmarkFormatDuration-10       8365179               139.2 ns/op            48 B/op          6 allocs/op
 ```
 
 ## License
