@@ -32,7 +32,6 @@ package main
 
 import (
     "context"
-    "sync/atomic"
     "time"
     
     "github.com/ParkhomenkoDV/progress"
@@ -62,7 +61,6 @@ package main
 
 import (
     "context"
-    "sync/atomic"
     "time"
     
     "github.com/ParkhomenkoDV/progress"
@@ -113,10 +111,10 @@ goos: darwin
 goarch: arm64
 pkg: github.com/ParkhomenkoDV/progress
 cpu: Apple M4
-BenchmarkAdd-10                 36922934                33.06 ns/op            0 B/op          0 allocs/op
-BenchmarkAddError-10            51409854                28.28 ns/op            0 B/op          0 allocs/op
-BenchmarkGetLoad-10             40342179                28.03 ns/op           64 B/op          1 allocs/op
-BenchmarkFormatDuration-10       8365179               139.2 ns/op            48 B/op          6 allocs/op
+BenchmarkAdd-10                 70553896                27.69 ns/op            0 B/op          0 allocs/op
+BenchmarkAddError-10            53979080                28.44 ns/op            0 B/op          0 allocs/op
+BenchmarkGetLoad-10             43138311                25.88 ns/op           64 B/op          1 allocs/op
+BenchmarkFormatDuration-10       8793428               136.5 ns/op            48 B/op          6 allocs/op
 ```
 
 ## License
