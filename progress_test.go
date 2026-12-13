@@ -49,13 +49,13 @@ func TestAddAndAddError(t *testing.T) {
 
 func TestGetLoad(t *testing.T) {
 	tests := []struct {
-		done uint64
 		want string
+		done uint64
 	}{
-		{0, "|          |"},
-		{50, "|-----     |"},
-		{100, "|----------|"},
-		{33, "|---       |"},
+		{"|          |", 0},
+		{"|-----     |", 50},
+		{"|----------|", 100},
+		{"|---       |", 33},
 	}
 	for _, tt := range tests {
 		bar := &Bar{length: 10, total: 100}
@@ -83,22 +83,22 @@ func TestGetLoad(t *testing.T) {
 func TestFormatDuration(t *testing.T) {
 	tests := []struct {
 		name string
-		dur  time.Duration
 		want string
+		dur  time.Duration
 	}{
-		{"нулевая", 0, "0h0m0s"},
-		{"только секунды", 5 * time.Second, "0h0m5s"},
-		{"только минуты", 2 * time.Minute, "0h2m0s"},
-		{"только часы", 3 * time.Hour, "3h0m0s"},
-		{"часы+минуты", 2*time.Hour + 30*time.Minute, "2h30m0s"},
-		{"часы+минуты+секунды", 1*time.Hour + 20*time.Minute + 15*time.Second, "1h20m15s"},
-		{"округление вверх", 1*time.Hour + 20*time.Minute + 15*time.Second + 500*time.Millisecond, "1h20m16s"},
-		{"округление вниз", 1*time.Hour + 20*time.Minute + 15*time.Second + 200*time.Millisecond, "1h20m15s"},
-		{"большая длительность", 100 * time.Hour, "100h0m0s"},
-		{"отрицательная (только часы)", -1 * time.Hour, "-1h0m0s"},
-		{"отрицательная (часы+минуты)", -2*time.Hour - 30*time.Minute, "-2h30m0s"},
-		{"отрицательная с секундами", -1*time.Hour - 2*time.Minute - 3*time.Second, "-1h2m3s"},
-		{"отрицательная с округлением", -1*time.Hour - 2*time.Minute - 3*time.Second - 600*time.Millisecond, "-1h2m4s"},
+		{"нулевая", "0h0m0s", 0},
+		{"только секунды", "0h0m5s", 5 * time.Second},
+		{"только минуты", "0h2m0s", 2 * time.Minute},
+		{"только часы", "3h0m0s", 3 * time.Hour},
+		{"часы+минуты", "2h30m0s", 2*time.Hour + 30*time.Minute},
+		{"часы+минуты+секунды", "1h20m15s", 1*time.Hour + 20*time.Minute + 15*time.Second},
+		{"округление вверх", "1h20m16s", 1*time.Hour + 20*time.Minute + 15*time.Second + 500*time.Millisecond},
+		{"округление вниз", "1h20m15s", 1*time.Hour + 20*time.Minute + 15*time.Second + 200*time.Millisecond},
+		{"большая длительность", "100h0m0s", 100 * time.Hour},
+		{"отрицательная (только часы)", "-1h0m0s", -1 * time.Hour},
+		{"отрицательная (часы+минуты)", "-2h30m0s", -2*time.Hour - 30*time.Minute},
+		{"отрицательная с секундами", "-1h2m3s", -1*time.Hour - 2*time.Minute - 3*time.Second},
+		{"отрицательная с округлением", "-1h2m4s", -1*time.Hour - 2*time.Minute - 3*time.Second - 600*time.Millisecond},
 	}
 
 	for _, tt := range tests {
